@@ -5,7 +5,8 @@
 Query = subquery {("UNION" | "INTERSECT"
   | "EXCEPT") ["ALL" | "DISTINCT"] subquery} ";"
 ```
-- `INTERSECT` = $inter$, `EXCEPT` = $without$; Default hier *`DISTINCT`*
+- Tabellen mit kompatiblem Format (gleiche Domänen) nötig
+- `UNION ALL` = $union.sq$ (Bag-Concatenation), `INTERSECT [ALL]` = $inter$, `EXCEPT [ALL]` = $without$; Default hier *`DISTINCT`*
 - Beliebig verschachtelbar, liefert immer *eine* Tabelle
 
 == SELECT (Projektion)

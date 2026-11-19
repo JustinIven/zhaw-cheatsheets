@@ -9,3 +9,7 @@
 #include "content/normalization.typ"
 #include "content/sqlDdlDml.typ"
 #include "content/sqlQueries.typ"
+#include "content/sqlAggregation.typ"
+#include "content/sqlSubqueries.typ"
+#include "content/sqlOuterJoins.typ"
+#include "content/sqlNull.typ"
