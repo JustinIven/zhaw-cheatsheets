@@ -5,3 +5,4 @@
 #include "content/descriptiveStatistics.typ"
 #include "content/combinatorics.typ"
 #include "content/elementaryProbability.typ"
+#include "content/specialDistributions.typ"
