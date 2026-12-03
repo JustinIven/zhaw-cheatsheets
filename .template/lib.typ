@@ -22,15 +22,15 @@
 
   show math.equation: set text(font: "New Computer Modern Math")
 
-  set par(justify: false, leading: 0.5em, spacing: 0.65em)
+  set par(justify: false, leading: 0.5em, spacing: 1em)
 
   set heading(numbering: none)
 
   show link: set text(fill: myBlue)
 
   // remove list indentation.
-  set list(indent: 0pt, body-indent: 0.4em, spacing: 0.6em)
-  set enum(indent: 0pt, body-indent: 0.4em, spacing: 0.6em)
+  set list(indent: 0pt, body-indent: 0.4em, spacing: 0.9em)
+  set enum(indent: 0pt, body-indent: 0.4em, spacing: 0.9em)
 
   // tight spacing, blue section.
   show heading: it => block(above: 0.8em, below: 0.5em, it)

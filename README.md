@@ -16,6 +16,8 @@ A collection of cheatsheets for my Bachelor's degree in Computer Science at ZHAW
 ## Usage
 Most cheatsheets are written in LaTeX for easy compilation and printing. Navigate to the respective folder and compile the `cheatsheet.tex` file.
 
+Newer cheatsheets are written in Typst. A pre-commit hook in `.githooks/` renders every `*/cheatsheet.typ` to `cheatsheet.pdf` and stages the result. The devcontainer enables it automatically; otherwise run `git config core.hooksPath .githooks`.
+
 ---
 
 *Note: These cheatsheets are personal study materials and may contain errors or incomplete information.*

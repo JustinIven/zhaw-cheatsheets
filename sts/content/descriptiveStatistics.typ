@@ -90,6 +90,7 @@ Bei grossen Stichproben stetiger Merkmale: Bereich in angrenzende Klassen $c_i =
 - *Histogramm:* Häufigkeit = *Fläche* des Rechtecks (nicht Höhe!)
 - Abs. Dichte (Höhe): $h_i / d_i$, rel. Dichte *PDF*: $f_i / d_i$
 - *CDF:* $F(x) = integral_(-infinity)^x f(t) dif t$ → stetiger Polygonzug; an rechter Klassengrenze = kumulierte $f_i$
+- *$F(x)$ interpolieren:* für $x in c_i = [a_i, b_i [$ linear zwischen $F(a_i)$ und $F(b_i)$: $ F(x) = F(a_i) + (x - a_i) / (b_i - a_i) dot f_i = F(a_i) + (x - a_i) dot f_i / d_i $ ($F(a_i)$ = Summe der $f_j$ aller Klassen davor). Umkehrung (Quantil $p$): Klasse mit $F(a_i) <= p < F(b_i)$ suchen, $x_p = a_i + (p - F(a_i)) / f_i dot d_i$
 - *Faustregeln:* gleich breite Klassen; 5–20 Klassen, nicht wesentlich mehr als $sqrt(n)$
 - Säulenhöhe schwankt um ca. $"Wert" plus.minus 2 sqrt("Wert")$ → Gipfel nur echt, wenn sich diese Intervalle nicht überschneiden
 
@@ -196,8 +197,6 @@ $ s^2 = 1/(n-1) sum_(i=1)^n (x_i - overline(x))^2 = n/(n-1) tilde(s)^2, quad s =
 
 - *Tschebyscheff:* mind. 75% der Werte in $overline(x) plus.minus 2s$
 - *Annähernd normalverteilt:* ca. 68% in $overline(x) plus.minus s$, ca. 95% in $overline(x) plus.minus 2s$
-
-Python: `np.var(x)` = $tilde(s)^2$, `np.var(x, ddof=1)` = $s^2$ (analog `np.std`)
 
 == Form der Verteilung
 #table(

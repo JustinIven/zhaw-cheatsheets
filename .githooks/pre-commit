@@ -1,0 +1,55 @@
+#!/bin/sh
+# Renders every Typst cheatsheet (<module>/cheatsheet.typ) from the staged
+# snapshot and stages the resulting <module>/cheatsheet.pdf.
+set -eu
+
+if ! command -v typst >/dev/null 2>&1; then
+    echo "pre-commit: typst not found in PATH" >&2
+    exit 1
+fi
+
+repo=$(git rev-parse --show-toplevel)
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT INT TERM
+
+# Compile what is about to be committed, not the working tree.
+git checkout-index --all --prefix="$tmp/src/"
+
+# Provide the template as @local/zhaw-cheatsheets:0.1.0 independent of the user's setup.
+mkdir -p "$tmp/packages/local/zhaw-cheatsheets"
+ln -s "$tmp/src/.template" "$tmp/packages/local/zhaw-cheatsheets/0.1.0"
+
+# Typst embeds the creation date in the PDF and uses it for datetime.today().
+# Pinning it to Jan 1 (UTC) of the current year keeps the PDFs reproducible
+# (unchanged sources -> no diff) while the year shown stays correct.
+year=$(date -u +%Y)
+leap_days=$(( (year - 1969) / 4 - (year - 1901) / 100 + (year - 1601) / 400 ))
+timestamp=$(( (365 * (year - 1970) + leap_days) * 86400 ))
+
+failed=0
+modules=""
+for src in "$tmp"/src/*/cheatsheet.typ; do
+    [ -e "$src" ] || continue
+    module=$(basename "$(dirname "$src")")
+    echo "pre-commit: rendering $module/cheatsheet.typ"
+    if typst compile \
+        --root "$tmp/src" \
+        --package-path "$tmp/packages" \
+        --creation-timestamp "$timestamp" \
+        "$src" "$tmp/$module.pdf"; then
+        modules="$modules $module"
+    else
+        echo "pre-commit: failed to render $module/cheatsheet.typ" >&2
+        failed=1
+    fi
+done
+
+if [ "$failed" -ne 0 ]; then
+    echo "pre-commit: aborting commit (use --no-verify to skip)" >&2
+    exit 1
+fi
+
+for module in $modules; do
+    cp "$tmp/$module.pdf" "$repo/$module/cheatsheet.pdf"
+    git add "$repo/$module/cheatsheet.pdf"
+done

@@ -4,3 +4,4 @@
 
 #include "content/computerArithmetic.typ"
 #include "content/rootFinding.typ"
+#include "content/linearSystems.typ"
