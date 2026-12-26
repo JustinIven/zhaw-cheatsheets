@@ -26,13 +26,9 @@ $
   tilde(s)_x = sqrt(1/n sum (x_i - overline(x))^2), \
   tilde(s)_(x y) = 1/n sum (x_i - overline(x))(y_i - overline(y)), quad r_(x y) = tilde(s)_(x y) / (tilde(s)_x dot tilde(s)_y)
 $
-$
-  s_x = sqrt(1/(n-1) sum (x_i - overline(x))^2), \
-  s_(x y) = 1/(n-1) sum (x_i - overline(x))(y_i - overline(y)), quad r_(x y) = s_(x y) / (s_x dot s_y)
-$
 $r_(x y)$ ist unabhängig davon, ob korrigiert oder nicht (Vorfaktoren $1/n$ alle durch $1/(n-1)$ ersetzen oder alle weglassen).
 
-*Verschiebungssatz* (Handrechnung): mit $overline(x y) = 1/n sum x_i y_i$, $overline(x^2) = 1/n sum x_i^2$
+*Verschiebungssatz* (Handrechnung): mit $overline(x y) = 1/n sum x_i y_i$ und  $overline(x^2) = 1/n sum x_i^2$
 $
   tilde(s)_x^2 = overline(x^2) - overline(x)^2, quad tilde(s)_(x y) = overline(x y) - overline(x) dot overline(y), \
   r_(x y) = (overline(x y) - overline(x) dot overline(y)) / (sqrt(overline(x^2) - overline(x)^2) dot sqrt(overline(y^2) - overline(y)^2))

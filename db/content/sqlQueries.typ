@@ -1,127 +1,60 @@
 = SQL Queries
 
-== Query
-```ednf
-Query = subquery {("UNION" | "INTERSECT"
-  | "EXCEPT") ["ALL" | "DISTINCT"] subquery} ";"
-```
-- Tabellen mit kompatiblem Format (gleiche Domänen) nötig
-- `UNION ALL` = $union.sq$ (Bag-Concatenation), `INTERSECT [ALL]` = $inter$, `EXCEPT [ALL]` = $without$; Default hier *`DISTINCT`*
-- Beliebig verschachtelbar, liefert immer *eine* Tabelle
-
-== SELECT (Projektion)
-```ednf
-subquery = "SELECT" ["ALL" | "DISTINCT"]
-    attributeList "FROM" Datenquelle
-attributeList = columnSpec {"," columnSpec} | "*"
-columnSpec = scalarExpr ["AS" neuerName]
-scalarExpr = (columnRef | literal)
-    {("+" | "-" | "*" | "/") scalarExpr}
-columnRef = [[schema "."] table "."] attr
-```
-- Default *`ALL`*; `SELECT a` $= pi_a$ (Bag), `SELECT DISTINCT a` $= delta(pi_a)$
-- `*` = alle Attribute der Datenquelle; `AS` = Rename
-- `columnRef` so weit qualifizieren, bis eindeutig
-- Literal: `SELECT 1 FROM T` → je Tupel von `T` eine `1`
-- *`DISTINCT` sparsam*: internes Sortieren $approx n log n$; überflüssig, wenn Resultat Schlüssel enthält
+*Auswertung:* `FROM` → `WHERE` → `GROUP BY` → `HAVING` → `SELECT` → `ORDER BY`
 ```sql
-SELECT DISTINCT betrag FROM Salaer;
-SELECT betrag * 1.025 AS neu FROM Salaer;
+SELECT DISTINCT p.name, s.betrag * 1.025 AS neu
+FROM Person AS p JOIN Salaer AS s ON p.pNr = s.pNr
+WHERE p.name LIKE 'M__er%' -- _: 1 Zeichen, %: n
+  AND s.betrag BETWEEN 1000 AND 5000 -- inkl.
+  AND p.ort IN ('ZH', 'BE')
+  AND p.tel IS NULL -- nie "= NULL"!
+ORDER BY p.name, neu DESC;
 ```
+- `SELECT a FROM R WHERE P` $= pi_a (sigma_P (R))$ als *Bag*; `DISTINCT` $= delta$
+- `SELECT` Default *`ALL`* (Duplikate); `DISTINCT` teuer ($n log n$), unnötig, wenn Resultat Schlüssel enthält
+- `SELECT 1 FROM T` → eine `1` pro Tupel von `T`
+- Attribute qualifizieren (`T.a`), bis eindeutig
+- Ohne `ORDER BY` Reihenfolge nicht garantiert; stabil nur, wenn Sortierkriterium Schlüssel enthält
+- *Lexikographisch* $chevron.l a,b chevron.r >= chevron.l x,y chevron.r$: `(a = x AND b >= y) OR a > x`
+- `q1 UNION | INTERSECT | EXCEPT [ALL] q2`: kompatible Formate; Default *`DISTINCT`*, `ALL` = Bag ($union.sq$)
 
-== Datenquelle (FROM)
-```ednf
-Datenquelle = tableExpr | joinExpr
-tableExpr = [schema "."] table [["AS"] alias]
-joinExpr = (tableExpr | "(" joinExpr ")")
-  ["NATURAL" | ("LEFT" | "RIGHT" | "FULL") "OUTER"
-   | "CROSS"] "JOIN" tableExpr ["ON" joinCondition]
-joinCondition = attrComparison
-    {("AND" | "OR") attrComparison}
-attrComparison = ([table "."] attr | literal)
-  theta ([table "."] attr | literal)
-theta = "<" | "<=" | "=" | ">=" | ">" | "<>"
-```
-
-- `ON` nötig ausser bei `NATURAL` und `CROSS`
-- `CROSS JOIN` = $times$; `NATURAL JOIN` = $bowtie$ (gleichnamige Attribute)
-- Attributnamen nur innerhalb Tabelle eindeutig → bei Equi-Join `T.attr` qualifizieren
-- Equi-Join hat *mehr Spalten* als Natural Join (dieser behält gemeinsame Attr. nur einmal); Natural Join immer als Equi-Join formulierbar
-- Zusammengesetzter Schlüssel → *alle* Attribute in Join-Condition
-```sql
-SELECT name, ort FROM Person JOIN Mitarbeiter
-  ON Person.pNr = Mitarbeiter.pNr;
-SELECT BestellPosition.bestNr, posNr,
-  BestellPosition.menge AS BestellMenge, lieferDatum
-FROM (BestellPosition JOIN Enthaelt
-    ON BestellPosition.bestNr = bNr AND posNr = pNr)
-  JOIN Lieferung
-    ON bNr = Lieferung.bestNr AND lNr = liefNr;
-```
-- *Subquery als Datenquelle*: PostgreSQL verlangt Alias (Bereichsvariable)
-```sql
-SELECT Name FROM (SELECT * FROM Person
-  WHERE Name = 'Müller') AS x;
-```
-
-== WHERE (Selektion)
-```ednf
-searchCondition = "WHERE" ["NOT"] logicalComparison
-  {("AND" | "OR") ["NOT"] logicalComparison}
-logicalComparison = (attr | literal)
-  {compareOp (attr | literal)}
-compareOp = "<" | "<=" | "=" | ">=" | ">" | "<>"
-  | "LIKE"
-```
-- Tupelfilter: nur Tupel mit Ausdruck *true* ins Resultat; `WHERE P` $= sigma_P$
-- `SELECT a FROM R WHERE P` $= pi_a (sigma_P (R))$
-
+== Joins
 #table(
-  columns: 2,
+  columns: (auto, 1fr),
   stroke: none,
-  inset: 3pt,
+  inset: 2pt,
   align: left,
-  [`LIKE 'M__er'`], [Nur Strings; `_` = genau 1 Zeichen, `%` = beliebig viele],
-  [`BETWEEN x AND y`], [Bereich (inkl. Grenzen)],
-  [`IS NULL`], [*Nicht* `= NULL`!],
-  [`[NOT] IN (...)`], [Liste von Literalen oder Subquery],
+  [`a, b` / `a CROSS JOIN b`], [$a times b$],
+  [`a NATURAL JOIN b`], [$bowtie$ über gleichnamige Attr. (je 1×)],
+  [`a [INNER] JOIN b ON a.x = b.x`], [Equi-Join, *beide* `x`-Spalten],
+  [`a JOIN b USING (x)`], [wie `ON`, `x` nur 1×],
+  [`a, b WHERE a.x = b.x`], [klassisch; Join-/Filterbed. gemischt],
+  [`LEFT`/`RIGHT`/`FULL OUTER`], [$bowtie.l$ $bowtie.r$ $bowtie.l.r$: + Tupel ohne Partner, Rest NULL],
 )
+- Zusammengesetzter Schlüssel → *alle* Attribute in `ON`
+- Subquery in `FROM` braucht Alias (PG); `(SELECT ...) AS x`
+
 ```sql
-SELECT name FROM Zubehoerteile NATURAL JOIN PasstZu
-WHERE modell IN ('Galaxy', 'iPhone');
+-- Fehlende Information: Gäste ohne Lieblingsbier
+SELECT Bname FROM Gast
+  NATURAL LEFT OUTER JOIN Lieblingsbier
+WHERE Bsorte IS NULL;
 ```
 
-=== Kurzform Join
-`FROM a, b WHERE a.x = b.x` $equiv$ `FROM a JOIN b ON a.x = b.x` \
+== Aggregation
 ```sql
-SELECT g.bname, g.rname, s.bsorte
-FROM gast AS g, sortiment AS s
-WHERE g.rname = s.rname AND g.bname = 'Anderegg';
+SELECT kdNr, SUM(menge * preis) AS Umsatz
+FROM Bestellung
+WHERE jahr = 2025               -- filtert Tupel
+GROUP BY kdNr
+HAVING SUM(menge * preis) > 500; -- filtert Gruppen
+-- Aggregat über Aggregat: abgeleitete Tabelle
+SELECT MAX(u) FROM (SELECT SUM(betrag) AS u
+  FROM Bestellung GROUP BY kdNr) AS x;
+SELECT bname, CASE WHEN SUM(frequenz) > 10
+  THEN 'viel' ELSE 'wenig' END AS typ
+FROM Gast GROUP BY bname;
 ```
-
-== Ordnung
-- Resultat-Reihenfolge nicht garantiert
-- `ORDER BY a, b [DESC]` (Default aufsteigend)
-- Gleichwertige Tupel können weiterhin umsortiert werden → Sortierkriterium muss Schlüssel enthalten für stabile Ordnung
-- Spalten immer in definierter Reihenfolge
-
-=== Lexikographische Ordnung
-Nicht direkt ausdrückbar: \
-$chevron.l a,b,c chevron.r < chevron.l x,y,z chevron.r <=> (a<x) or (a=x and b<y) or (a=x and b=y and c<z)$
-```sql
--- zwischen <Meier, Hans> und <Schmid, Joseph>
-WHERE (Name = 'Meier' AND Vorname >= 'Hans')
-   OR (Name > 'Meier' AND Name < 'Schmid')
-   OR (Name = 'Schmid' AND Vorname <= 'Joseph')
-```
-
-== EXISTS
-- Existenzbedingung: true, falls Subquery $>= 1$ Tupel liefert; "innere Schleife" pro äusserem Tupel (korreliert)
-- Gleiche Tabelle zweimal → *Bereichsvariablen* (Aliase) nötig, sonst `Vorname = Vorname` immer wahr
-```sql
--- Besucher, deren Vorname ein anderer auch hat
-SELECT * FROM Besucher AS x
-WHERE EXISTS (SELECT 1 FROM Besucher AS y
-  WHERE x.Vorname = y.Vorname
-    AND NOT (x.Name = y.Name));
-```
+- `COUNT`, `MIN`, `MAX`, `SUM`, `AVG` (letzte 2 numerisch); ohne `GROUP BY` → *ein* Tupel
+- `SELECT` darf nur Gruppierungsattribute und Aggregate enthalten; `SELECT`-Alias in `HAVING` unbekannt
+- Aggregate ignorieren NULL, ausser `COUNT(*)`; `COUNT(a)` zählt nur `a` $!=$ NULL; `COUNT(DISTINCT a)`
