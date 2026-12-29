@@ -60,6 +60,7 @@ $ bold(P) bold(A) = bold(L) bold(R) quad => quad bold(L) bold(y) = bold(P) bold(
 - in $bold(L)$ dieselben Zeilen vertauschen, aber *nur die bereits berechneten Elemente unterhalb der Diagonalen* ($l_(i i) = 1$ bleibt)
 
 == QR-Zerlegung
+// TODO: Ablauf verienfachen
 - $bold(Q) in RR^(n times n)$ *orthogonal*, wenn $bold(Q)^T bold(Q) = bold(I)_n$
 - *QR-Zerlegung* von $bold(A) in RR^(n times n)$: $bold(A) = bold(Q) bold(R)$, $bold(Q)$ orthogonal, $bold(R)$ rechtsobere Dreiecksmatrix
 
@@ -164,13 +165,15 @@ konvergiert gegen Lösung von $bold(A) bold(x) = bold(b)$; Abbruch bei gewünsch
 $bold(x)^((k))$ = Vektor nach $k$-ter Iteration, $x_i^((k))$ = dessen $i$-te Komponente.
 
 *Zerlegung* $bold(A) = bold(L) + bold(D) + bold(R)$ ($a_(i i) != 0$):
-$ underbrace(mat(0, 0, 0; a_21, 0, 0; a_31, a_32, 0), bold(L)) + underbrace(mat(a_11, 0, 0; 0, a_22, 0; 0, 0, a_33), bold(D)) + underbrace(mat(0, a_12, a_13; 0, 0, a_23; 0, 0, 0), bold(R)) $
+$
+  underbrace(mat(0, 0, 0; a_21, 0, 0; a_31, a_32, 0), bold(L)) + underbrace(mat(a_11, 0, 0; 0, a_22, 0; 0, 0, a_33), bold(D)) + underbrace(mat(0, a_12, a_13; 0, 0, a_23; 0, 0, 0), bold(R))
+$
 $bold(L)$/$bold(R)$ strikte untere/obere Dreiecksmatrix ($l_(i i) = r_(i i) = 0$), *nicht* die $bold(L)$, $bold(R)$ der LR-Zerlegung! $bold(D)^(-1) = "diag"(1/a_11, ..., 1/a_(n n))$.
 
 === Jacobi- / Gesamtschrittverfahren
 $
   bold(D) bold(x)^((k+1)) & = -(bold(L) + bold(R)) bold(x)^((k)) + bold(b) \
-  bold(x)^((k+1)) & = -bold(D)^(-1) (bold(L) + bold(R)) bold(x)^((k)) + bold(D)^(-1) bold(b)
+          bold(x)^((k+1)) & = -bold(D)^(-1) (bold(L) + bold(R)) bold(x)^((k)) + bold(D)^(-1) bold(b)
 $
 Komponentenweise (nur alte Werte $bold(x)^((k))$):
 $ x_i^((k+1)) = 1 / a_(i i) (b_i - sum_(j=1, j != i)^n a_(i j) x_j^((k))), quad i = 1, ..., n $
@@ -184,3 +187,28 @@ $
 Komponentenweise (ohne $(bold(D) + bold(L))^(-1)$):
 $ x_i^((k+1)) = 1 / a_(i i) (b_i - sum_(j=1)^(i-1) a_(i j) x_j^((k+1)) - sum_(j=i+1)^n a_(i j) x_j^((k))) $
 Konvergiert i.~d.~R. schneller als Jacobi.
+
+=== Konvergenz
+*Def.:* Fixpunktiteration $bold(x)^((k+1)) = bold(B) bold(x)^((k)) + bold(c) =: F(bold(x)^((k)))$, $bold(B) in RR^(n times n)$, $bold(c) in RR^n$, $overline(bold(x)) = bold(B) overline(bold(x)) + bold(c)$.\
+$
+      bold(B_J) = & -bold(D)^(-1)(bold(L) + bold(R)) quad "Jacobi" \
+  bold(B_(G S)) = & -(bold(D) + bold(L))^(-1) bold(R) quad "Gauss-Seidel"
+$
+
+*Voraussetzungen für Konvergenz*\
+Bzgl. einer Norm heisst $overline(bold(x))$ *anziehend*, falls $||bold(B)|| < 1$, *abstossend*, falls $||bold(B)|| > 1$.\
+*Satz:* Ist $overline(bold(x))$ anziehend, konvergiert die Iteration für alle $bold(x)^((0)) in RR^n$ gegen $overline(bold(x))$.
+
+*Diagonaldominanz:* $bold(A)$ diagonaldominant, falls
+- $forall i: |a_(i i)| > sum_(j != i) |a_(i j)|$ (Zeilensummenkriterium) oder
+- $forall j: |a_(j j)| > sum_(i != j) |a_(i j)|$ (Spaltensummenkriterium)
+*Satz:* $bold(A)$ diagonaldominant $=>$ Jacobi und Gauss-Seidel konvergieren für $bold(A) bold(x) = bold(b)$. Nur hinreichend! Notwendig und hinreichend: Spektralradius $rho(bold(B)) < 1$.
+
+*Fehlerabschätzung* (falls $overline(bold(x))$ anziehend)
+$
+  ||bold(x)^((k)) - overline(bold(x))|| & <= (||bold(B)||^k) / (1 - ||bold(B)||) ||bold(x)^((1)) - bold(x)^((0))|| quad "a-priori" \
+  ||bold(x)^((k)) - overline(bold(x))|| & <= (||bold(B)||) / (1 - ||bold(B)||) ||bold(x)^((k)) - bold(x)^((k-1))|| quad "a-posteriori"
+$
+
+Für die bestimmung der Anzahl Iterationen $k$ anhand des Fehlers $epsilon$ gilt:
+$ k >= log_(||bold(B)||)(epsilon (1 - ||bold(B)||) / (||bold(x)^((1)) - bold(x)^((0))||)) $

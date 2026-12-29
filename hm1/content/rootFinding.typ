@@ -38,6 +38,67 @@
   content((t(x0), 0), _lbl($x_0$), anchor: "north-west", padding: 0.03)
 })
 
+// Banach: F maps [a, b] into itself and is contractive
+#let _banach = cetz.canvas({
+  import cetz.draw: *
+  let F(x) = 0.6 * calc.cos(x) + 0.2
+  let t(v) = 0.2 + v * 2
+  let (x, y, xbar) = (0.3, 0.75, 0.6702)
+  line((0, 0), (t(1) + 0.25, 0), mark: _arrow, stroke: 0.5pt)
+  line((0, 0), (0, t(1) + 0.25), mark: _arrow, stroke: 0.5pt)
+  rect((t(0), t(0)), (t(1), t(1)), stroke: _dash)
+  line((t(0), t(0)), (t(1), t(1)), stroke: 0.5pt + gray)
+  content((t(1), t(1)), _lbl($y = x$), anchor: "south-west", padding: 0.03)
+  content((t(0), 0), _lbl($a$), anchor: "north", padding: 0.05)
+  content((t(1), 0), _lbl($b$), anchor: "north", padding: 0.05)
+  content((0, t(0)), _lbl($a$), anchor: "east", padding: 0.05)
+  content((0, t(1)), _lbl($b$), anchor: "east", padding: 0.05)
+  _graph(F, 0, 1, t, t)
+  // F([a, b]) on y-axis; |x - y| vs. |F(x) - F(y)| in red
+  line((0, t(F(1))), (0, t(F(0))), stroke: 2pt + blue.lighten(50%))
+  content((0.05, t(F(0)) + 0.05), _lbl(text(blue)[$F([a, b])$]), anchor: "south-west")
+  for v in (x, y) {
+    line((t(v), 0), (t(v), t(F(v))), stroke: _dash)
+    line((t(v), t(F(v))), (0, t(F(v))), stroke: _dash)
+  }
+  line((t(x), 0), (t(y), 0), stroke: 1.5pt + red.lighten(40%))
+  content(((t(x) + t(y)) / 2, 0), _lbl(text(red)[$|x - y|$]), anchor: "north", padding: 0.05)
+  content((0.1, (t(F(x)) + t(F(y))) / 2), _lbl(text(red)[$|F(x) - F(y)|$]), anchor: "east", padding: 0.2)
+  line((0.1, t(F(y))), (0.1, t(F(x))), stroke: 1.5pt + red.lighten(40%))
+  content((t(x), 0), _lbl($x$), anchor: "north", padding: 0.05)
+  content((t(y), 0), _lbl($y$), anchor: "north", padding: 0.05)
+  circle((t(xbar), t(xbar)), radius: 0.04, fill: black, stroke: none)
+  content((t(xbar), t(xbar)), _lbl($overline(x)$), anchor: "north-east", padding: 0.04)
+})
+
+// Error estimate: sign change of f on [x_n - eps, x_n + eps]
+#let _signcheck = cetz.canvas({
+  import cetz.draw: *
+  import cetz.decorations: brace
+  let (xs, xn, eps) = (2.3, 1.9, 1.1)
+  let f(x) = 0.3 * (calc.atan(1.8 * (x - xs)) / calc.atan(1.0))
+  line((-0.1, 0), (4, 0), mark: _arrow, stroke: 0.5pt)
+  line((0, -0.7), (0, 0.8), mark: _arrow, stroke: 0.5pt)
+  content((4, 0), _lbl($x$), anchor: "north-east", padding: 0.05)
+  content((0, 0.8), _lbl($y$), anchor: "north-east", padding: 0.05)
+  _graph(f, 0.6, 3.9, x => x, y => y)
+  content((3.9, f(3.9)), _lbl($y = f(x)$), anchor: "south-east", padding: 0.05)
+  for (x, l, a) in (
+    (xn - eps, $x_n - epsilon$, "south"),
+    (xn, $x_n$, "south"),
+    (xn + eps, $x_n + epsilon$, "south-west"),
+  ) {
+    if x != xn { line((x, 0), (x, f(x)), stroke: 0.4pt) }
+    content((x, 0), _lbl(l), anchor: a, padding: 0.05)
+  }
+  brace((xn, -0.03), (xn - eps, -0.03), amplitude: 0.12, thickness: 0.006, content-offset: 0.02, name: "b1")
+  brace((xn + eps, -0.03), (xn, -0.03), amplitude: 0.12, thickness: 0.006, content-offset: 0.02, name: "b2")
+  content("b1.content", _lbl($epsilon$), anchor: "north", padding: 0.02)
+  content("b2.content", _lbl($epsilon$), anchor: "north", padding: 0.02)
+  line((xn, 0), (xs, 0), mark: (start: "stealth", end: "stealth", fill: red, scale: 0.3), stroke: 1pt + red)
+  content((xs, 0), _lbl($xi$), anchor: "south", padding: 0.05)
+})
+
 // Newton-type methods on f(x) = x^2 - 1
 #let _f(x) = x * x - 1
 #let _tx(x) = (x - 0.5) * 0.75
@@ -121,13 +182,18 @@ $
   |x_n - overline(x)| & <= alpha^n / (1 - alpha) |x_1 - x_0|   &     quad "a-priori" \
   |x_n - overline(x)| & <= alpha / (1 - alpha) |x_n - x_(n-1)| & quad "a-posteriori"
 $
-$alpha$ = grösste Steigung von $F$ auf $[a, b]$: $alpha = max_(x in [a, b]) |F'(x)|$. Intervall eng um $overline(x)$ $=> alpha approx |F'(overline(x))|$.
+$alpha$ = grösste Steigung von $F$ auf $[a, b]$: $alpha = max_(x in [a, b]) |F'(x)|$. Intervall eng um $overline(x)$ $=> alpha approx |F'(overline(x))|$. Kleineres $alpha$ $=>$ schnellere Konvergenz.
+
+#align(center, _fig(
+  [Graph bleibt in $[a, b]^2$; rot: $|F(x) - F(y)| <= alpha |x - y|$],
+  _banach,
+))
 
 *Vorgehen:*
 + $F([a, b]) subset.eq [a, b]$ prüfen (bei monotonem $F$: $F(a), F(b) in [a, b]$)
 + $alpha = max_([a, b]) |F'(x)| < 1$ bestimmen
 + Iterationen für Toleranz $"tol"$ (a-priori nach $n$ aufgelöst):
-$ n >= ln(("tol" dot (1 - alpha)) / (|x_1 - x_0|)) / ln(alpha) $
+$ n >= log_(alpha)(("tol" dot (1 - alpha)) / (|x_1 - x_0|)) $
 
 == Newton-Verfahren
 Nullstelle der Tangente $g(x) = f(x_n) + f'(x_n)(x - x_n)$ in $x_n$ als neue Näherung ($f$ stetig differenzierbar, $f'(x_n) != 0$):
@@ -172,6 +238,8 @@ Für $q = 1$ zusätzlich $c < 1$. $q = 1$: *linear*, $q = 2$: *quadratisch* (z.~
 Für Näherung $x_n$ einer Nullstelle $xi$ *ungerader Ordnung* (Schnitt-, kein Berührungspunkt) und Toleranz $epsilon > 0$:
 $ f(x_n - epsilon) dot f(x_n + epsilon) < 0 quad => quad |x_n - xi| < epsilon $
 Für jedes iterative Verfahren anwendbar.
+
+#align(center, _signcheck)
 
 *Abbruchkriterien* (zusätzlich, z.~B. bei Berührungspunkten / schlechter Kondition):
 - Max. Anzahl Iterationen $N_max$

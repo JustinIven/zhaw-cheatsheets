@@ -5,3 +5,5 @@
 #include "content/computerArithmetic.typ"
 #include "content/rootFinding.typ"
 #include "content/linearSystems.typ"
+#include "content/complexNumbers.typ"
+#include "content/eigenvalues.typ"

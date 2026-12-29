@@ -45,6 +45,9 @@ Näherung $tilde(x)$ zu exaktem $x$:
 
 *Runden:* $tilde(x) = "rd"(x)$ = Maschinenzahl mit minimalem $|"rd"(x) - x|$ (besser als Abschneiden). Für $n$-stellige Mantisse, $B$ gerade:
 $ |"rd"(x) - x| <= 0.underbrace(0...0, n) B/2 dot B^e = B/2 dot B^(e-n-1) $
+*Allg. Rundungsregel:* $x = 0.m_1 ... m_n m_(n+1) ... dot B^e$:
+- $m_(n+1) < B/2$ $=>$ abrunden: $"rd"(x) = 0.m_1 ... m_n dot B^e$
+- $m_(n+1) >= B/2$ $=>$ aufrunden: $"rd"(x) = (0.m_1 ... m_n + B^(-n)) dot B^e$ (Übertrag, ggf. neu normalisieren)
 
 
 *$n$-stellige Gleitpunktarithmetik:* jede Operation ($+, -, dot, \/$) auf $n+1$ Stellen genau, Ergebnis auf $n$ Stellen gerundet. *Jedes Zwischenergebnis* wird gerundet $->$ Fehler pflanzen sich fort, Reihenfolge relevant.\
