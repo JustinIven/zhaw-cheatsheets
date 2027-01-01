@@ -33,7 +33,15 @@ $ phi_S (A) = (E_"pot" (A)) / X, quad Delta E_"pot" = X (phi_S (A) - phi_S (B)) 
 
 == Leistung
 - *Leistung* $P$: Energiestrom (Energieänderung pro Zeit); Referenzrichtung meist: $P > 0$ → Energie in den Speicher
-- Einheit Watt $["W"] = ["J s"^(-1)]$; $1 "kWh" = 3.6 dot 10^6 "Ws" = 3.6 dot 10^6 "J"$ (kWh = *Energie*, nicht Leistung)
+- Einheiten und Umrechnungen:
+#block(breakable: false, table(
+  columns: 3,
+  align: left,
+  [*Grösse*], [*Einheit*], [*Umrechnung*],
+  [Leistung], [$["W"] = ["J"/"s"]$], [$1 "kW" = 1000 "W"$],
+  [Energie], [$["Wh"]$], [$1 "Wh" = 3600 "Ws" = 3600 "J"$],
+))
+- kWh bezeichnet *Energie*, nicht Leistung.
 $ P = "Energieänd." / "Ladung" dot "Ladung" / "Zeit" = U dot I $
 Herleitung: $d q = I d t$ fällt $U$ hinunter → $d E = I d t U$ → $P_"el" = (d E)/(d t) = U I$
 
