@@ -107,8 +107,18 @@ Verhältnis zweier Leistungen oder Intensitäten, logarithmisch:
 ))
 - *dB addieren = Faktoren multiplizieren*: $17 "dB" = 10 + 10 - 3$ → $10 dot 10 dot 0.5 = 50$
 - *Kette:* Antenne $+30$, Verstärker $+10$, Kabel $-4$ → $36 "dB"$ → Faktor 4000
-- *Kabel/Faser:* Dämpfung [dB/km] $times$ Länge [km]: 0.4~dB/km, 14~km → $-5.6 "dB"$ → $10^(-0.56) = 0.28$ (Rest 28%)
-- Aus Amplituden ($P prop A^2$): $Q = 20 log_10 (A_1 \/ A_2)$. Aus $alpha$: $4.34 thin alpha$ [dB/m]
+- Aus Amplituden ($P prop A^2$): $Q = 20 log_10 (A_1 \/ A_2)$
+
+=== Dämpfung im Kabel
+Leistung nach der Kabellänge $x$:
+#_formula(
+  $P(x) = P_0 dot 10^(-(a x) \/ 10) = P_0 e^(-alpha x)$,
+  [$P_0$ [W]: am Anfang],
+  [$x$ [km]: Länge],
+)
+- $a$ [dB/km]: Dämpfung pro Länge, $alpha$ [1/km]: Absorptionskoeffizient, #box($a = 4.34 thin alpha$)
+- Verlust in dB: $a x$. Beispiel 0.4~dB/km, 14~km: $5.6 "dB"$ → $10^(-0.56) = 0.28$ (Rest 28%)
+- Maximale Länge: $x = 10/a log_10 (P_0 \/ P_"min")$
 
 === Absolute Pegel (Schall)
 Mit festem Referenzwert $I_0$ wird dB zu einer absoluten Grösse:
